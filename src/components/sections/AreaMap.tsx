@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { LatLng, Map as LeafletMap, Point } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import Section from "@/components/ui/Section";
-import { mapCenter, mapPoints, mapZoom } from "@/configs/map";
+import { findMapPoint, mapCenter, mapPointHref, mapPoints, mapZoom } from "@/configs/map";
 import Link from "next/link";
 import { withBase } from "@/configs/site";
 import ArticleCard from "@/components/articles/ArticleCard";
@@ -80,18 +80,25 @@ const badgePosition: Record<Corner, string> = {
   bottomRight: "bottom-24 right-3",
 };
 
-// Optional article cards shown below the map (used on the home page).
+// Embedded (home page): map beside a detail panel, plus optional article cards.
+// Fullscreen (/area-guide/map and /area-guide/map/<slug>): the map fills the viewport.
+// initialSlug opens the map centered on that pin. Back then returns to the overview.
 // allArticles is every article and video, so the detail panel can link to the guides for each pin.
 export default function AreaMap({
   articles = [],
   allArticles = [],
+  fullscreen = false,
+  initialSlug,
 }: {
   articles?: ArticleSummary[];
   allArticles?: ArticleSummary[];
+  fullscreen?: boolean;
+  initialSlug?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [hints, setHints] = useState<Hints>({ topLeft: null, topRight: null, bottomLeft: null, bottomRight: null });
-  const [selectedName, setSelectedName] = useState<string | null>(null);
+  const initialPoint = initialSlug ? findMapPoint(initialSlug) : undefined;
+  const [selectedName, setSelectedName] = useState<string | null>(initialPoint?.name ?? null);
   const selected = mapPoints.find((p) => p.name === selectedName);
   // The Leaflet map and the view from before the first pin click, so Back can return to it.
   const mapRef = useRef<LeafletMap | null>(null);
@@ -103,14 +110,22 @@ export default function AreaMap({
     previousView.current = null;
     if (view) mapRef.current?.flyTo(view.center, view.zoom);
     setSelectedName(null);
+    if (fullscreen) setAddress(withBase("/area-guide/map"));
   };
 
+  // Keeps the address bar in step with the selected pin. replaceState, so pins do not fill the back history.
+  const setAddress = (url: string) => window.history.replaceState(window.history.state, "", url);
+
+  // The map is created once per mount. fullscreen and initialSlug don't change while the page is open,
+  // so they are read here without being listed as dependencies.
   useEffect(() => {
     let map: LeafletMap | undefined;
+    let observer: ResizeObserver | undefined;
     let cancelled = false;
 
     import("leaflet").then(({ default: L }) => {
-      if (cancelled || !ref.current) return;
+      const container = ref.current;
+      if (cancelled || !container) return;
 
       const icons = {
         lodge: L.icon({ iconUrl: withBase("/map/icon-1.svg"), iconSize: [32, 32], iconAnchor: [16, 32], popupAnchor: [0, -32] }),
@@ -120,7 +135,12 @@ export default function AreaMap({
         shopping: L.icon({ iconUrl: withBase("/map/icon-5.svg"), iconSize: [32, 32], iconAnchor: [16, 32], popupAnchor: [0, -32] }),
       };
 
-      const m = L.map(ref.current, { center: mapCenter, zoom: mapZoom, scrollWheelZoom: false, zoomControl: false });
+      const m = L.map(container, {
+        center: mapCenter,
+        zoom: mapZoom,
+        scrollWheelZoom: fullscreen,
+        zoomControl: false,
+      });
       map = m;
       mapRef.current = m;
       L.control.zoom({ position: "bottomright" }).addTo(m);
@@ -129,6 +149,12 @@ export default function AreaMap({
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       }).addTo(m);
+
+      if (initialPoint) {
+        // Open on the pin. The overview is saved so the Back button can return to it.
+        previousView.current = { center: L.latLng(mapCenter), zoom: mapZoom };
+        m.setView(initialPoint.position, 15, { animate: false });
+      }
 
       for (const point of mapPoints) {
         // zIndexOffset keeps the lodge pin above the other markers where they overlap.
@@ -141,11 +167,16 @@ export default function AreaMap({
             // Save the overview only on the first pin click, so Back returns there and not to another pin.
             if (!previousView.current) previousView.current = { center: m.getCenter(), zoom: m.getZoom() };
             setSelectedName(point.name);
+            if (fullscreen) setAddress(withBase(mapPointHref(point)));
             // Zoom in to a street-level view of the place, or stay put if the map is already closer.
             m.flyTo(point.position, Math.max(m.getZoom(), 15));
           })
           .addTo(m);
       }
+
+      // Re-measure Leaflet when its container changes size, e.g. when the panel opens or the window resizes.
+      observer = new ResizeObserver(() => m.invalidateSize());
+      observer.observe(container);
 
       const updateHints = () => setHints(getHints(L, m));
       m.on("moveend", updateHints);
@@ -154,31 +185,65 @@ export default function AreaMap({
 
     return () => {
       cancelled = true;
+      observer?.disconnect();
       mapRef.current = null;
       map?.remove();
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const mapPane = (
+    // isolate keeps Leaflet's high z-index layers inside the map, so they stay under the sticky header.
+    <div
+      className={
+        fullscreen
+          ? "relative isolate min-h-0 flex-1 overflow-hidden"
+          : "relative isolate overflow-hidden rounded-2xl border border-line bg-surface"
+      }
+    >
+      <div
+        ref={ref}
+        className={fullscreen ? "h-full w-full" : "h-[28rem] w-full md:h-[36rem]"}
+        role="region"
+        aria-label="Map of the area around Pinehurst Mountain Lodge"
+      />
+      {(Object.keys(hints) as Corner[]).map((corner) => {
+        const hint = hints[corner];
+        return hint ? (
+          <p
+            key={corner}
+            className={`pointer-events-none absolute z-[1000] rounded-full bg-surface px-3 py-1 text-sm font-medium text-ink shadow-md ${badgePosition[corner]}`}
+          >
+            {hintText(hint)}
+          </p>
+        ) : null;
+      })}
+    </div>
+  );
+
+  const panel = (
+    <MapDetailPanel point={selected} allArticles={allArticles} onBack={goBack} fullscreen={fullscreen} />
+  );
+
+  if (fullscreen) {
+    // Fills the viewport below the 4rem header. The panel is a right column on desktop and a sheet below the map on phones.
+    return (
+      <div className="flex h-[calc(100dvh-4rem)] flex-col lg:flex-row">
+        {mapPane}
+        {panel}
+      </div>
+    );
+  }
 
   return (
     <Section id="map" eyebrow="Explore" title="Around the Lodge">
       <div className="grid gap-4 lg:grid-cols-[1fr_22rem]">
-        {/* isolate keeps Leaflet's high z-index layers inside the map, so they stay under the sticky header. */}
-        <div className="relative isolate overflow-hidden rounded-2xl border border-line bg-surface">
-          <div ref={ref} className="h-[28rem] w-full md:h-[36rem]" role="region" aria-label="Map of the area around Pinehurst Mountain Lodge" />
-          {(Object.keys(hints) as Corner[]).map((corner) => {
-            const hint = hints[corner];
-            return hint ? (
-              <p
-                key={corner}
-                className={`pointer-events-none absolute z-[1000] rounded-full bg-surface px-3 py-1 text-sm font-medium text-ink shadow-md ${badgePosition[corner]}`}
-              >
-                {hintText(hint)}
-              </p>
-            ) : null;
-          })}
-        </div>
-        <MapDetailPanel point={selected} allArticles={allArticles} onBack={goBack} />
+        {mapPane}
+        {panel}
       </div>
+      <Link href="/area-guide/map" className="mt-6 inline-block font-medium text-accent underline underline-offset-4">
+        View the full-screen map
+      </Link>
 
       {articles.length > 0 && (
         <div className="mt-12">

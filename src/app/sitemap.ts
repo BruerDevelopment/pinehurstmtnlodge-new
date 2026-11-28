@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/configs/site";
 import { sitePages } from "@/configs/seo";
+import { mapPointHref, mapPoints } from "@/configs/map";
 import { articleHref } from "@/lib/article-types";
 import { getAllArticles } from "@/lib/articles";
 
@@ -15,6 +16,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: page.path === "/" ? 1 : 0.7,
     })),
     { url: absoluteUrl("/area-guide/map"), changeFrequency: "monthly", priority: 0.5 },
+    ...mapPoints.map((point) => ({
+      url: absoluteUrl(mapPointHref(point)),
+      changeFrequency: "monthly" as const,
+      priority: 0.4,
+    })),
     ...getAllArticles().map((article) => ({
       url: absoluteUrl(articleHref(article)),
       lastModified: article.updated,

@@ -1,21 +1,37 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import type { MapPoint } from "@/configs/map";
-import { withBase } from "@/configs/site";
+import { mapPointHref, type MapPoint } from "@/configs/map";
+import { absoluteUrl, withBase } from "@/configs/site";
 import { articleHref, type ArticleSummary } from "@/lib/article-types";
 
-// Shows details for the map pin that was clicked. Sits beside the map on desktop and below it on phones.
+// Shows details for the map pin that was clicked.
+// Embedded: beside the map on desktop, below it on phones.
+// Fullscreen: a right column on desktop, and a sheet below the map on phones (capped so the map keeps room).
 export default function MapDetailPanel({
   point,
   allArticles,
   onBack,
+  fullscreen = false,
 }: {
   point?: MapPoint;
   allArticles: ArticleSummary[];
   onBack?: () => void;
+  fullscreen?: boolean;
 }) {
+  const [copied, setCopied] = useState(false);
+
   if (!point) {
     return (
-      <aside aria-live="polite" className="flex items-center rounded-2xl bg-surface p-6 text-muted">
+      <aside
+        aria-live="polite"
+        className={
+          fullscreen
+            ? "hidden rounded-2xl bg-surface p-6 text-muted lg:flex lg:w-[22rem] lg:shrink-0 lg:items-center"
+            : "flex items-center rounded-2xl bg-surface p-6 text-muted"
+        }
+      >
         Select a pin on the map to see details about that place.
       </aside>
     );
@@ -27,9 +43,22 @@ export default function MapDetailPanel({
     .map((slug) => allArticles.find((a) => a.href === articleHref({ routePath: slug })))
     .filter((a): a is ArticleSummary => Boolean(a));
 
+  async function copyLink(target: MapPoint) {
+    try {
+      await navigator.clipboard.writeText(absoluteUrl(mapPointHref(target)));
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard access can be blocked. The address bar still shows the link.
+    }
+  }
+
+  const shell = fullscreen
+    ? "flex min-h-0 max-h-[45%] shrink-0 flex-col gap-4 overflow-y-auto overscroll-contain border-t border-line bg-surface p-6 lg:h-full lg:max-h-none lg:w-[22rem] lg:border-l lg:border-t-0"
+    : "flex max-h-[28rem] flex-col gap-4 overflow-y-auto overscroll-contain rounded-2xl bg-surface p-6 md:max-h-[36rem]";
+
   return (
-    // Capped at the map's height (28rem on phones, 36rem on larger screens), so long content scrolls inside the panel.
-    <aside aria-live="polite" className="flex max-h-[28rem] flex-col gap-4 overflow-y-auto overscroll-contain rounded-2xl bg-surface p-6 md:max-h-[36rem]">
+    <aside aria-live="polite" className={shell}>
       {onBack && (
         <button
           type="button"
@@ -40,6 +69,7 @@ export default function MapDetailPanel({
           ← Back to map
         </button>
       )}
+
       {details?.photo && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -82,6 +112,14 @@ export default function MapDetailPanel({
           </ul>
         </div>
       )}
+
+      <button
+        type="button"
+        onClick={() => copyLink(point)}
+        className="self-start text-sm font-medium text-accent underline underline-offset-4"
+      >
+        {copied ? "Link copied" : "Copy link to this place"}
+      </button>
     </aside>
   );
 }

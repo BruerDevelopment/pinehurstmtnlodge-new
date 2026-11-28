@@ -1,7 +1,6 @@
 import Link from "next/link";
 import ArticleBrowser from "@/components/articles/ArticleBrowser";
 import ArticleCard from "@/components/articles/ArticleCard";
-import AreaMap from "@/components/sections/AreaMap";
 import Section from "@/components/ui/Section";
 import JsonLd from "@/components/seo/JsonLd";
 import { videoJsonLd } from "@/configs/seo";
@@ -29,7 +28,7 @@ export default function ThingsToDoIndex() {
           <Link href="#articles" className="rounded-full bg-accent px-6 py-3 font-medium text-surface hover:opacity-90">
             Start Reading
           </Link>
-          <Link href="#map" className="rounded-full border border-line bg-surface px-6 py-3 font-medium text-ink hover:bg-page">
+          <Link href="/area-guide/map" className="rounded-full border border-line bg-surface px-6 py-3 font-medium text-ink hover:bg-page">
             Explore Our Interactive Map
           </Link>
         </div>
@@ -52,7 +51,6 @@ export default function ThingsToDoIndex() {
         </div>
       </section>
 
-      <AreaMap allArticles={articles} />
     </main>
   );
 }

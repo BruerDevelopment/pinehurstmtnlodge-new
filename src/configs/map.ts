@@ -2,6 +2,8 @@
 // Details (summary, drive times, links) are drafts written from general knowledge. Drive times are approximate and
 // should be confirmed by the owner. Article slugs are the "path" field of the files in content/articles.
 
+import { slugify } from "@/lib/article-types";
+
 export type MapPhoto = { src: string; alt: string }; // src is an unprefixed public path
 
 export type MapDetails = {
@@ -230,3 +232,22 @@ export const mapPoints: MapPoint[] = [
     },
   },
 ];
+
+// URL slug for a pin, e.g. "Eldora Mountain" -> "eldora-mountain". Used by /area-guide/map/<slug>.
+export function mapPointSlug(point: MapPoint): string {
+  return slugify(point.name);
+}
+
+// Two pins with the same slug would share one page, so fail the build instead.
+const slugs = mapPoints.map(mapPointSlug);
+if (new Set(slugs).size !== slugs.length) {
+  throw new Error(`Duplicate map point slugs: ${slugs.join(", ")}`);
+}
+
+export function findMapPoint(slug: string): MapPoint | undefined {
+  return mapPoints.find((point) => mapPointSlug(point) === slug);
+}
+
+export function mapPointHref(point: MapPoint): string {
+  return `/area-guide/map/${mapPointSlug(point)}`;
+}
