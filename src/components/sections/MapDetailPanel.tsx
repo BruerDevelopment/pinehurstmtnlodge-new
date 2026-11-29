@@ -86,7 +86,8 @@ export default function MapDetailPanel({
 
   const shell = fullscreen
     ? "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain border-t border-line bg-surface p-6 lg:h-full lg:flex-none lg:w-[var(--panel-w,22rem)] lg:border-l lg:border-t-0"
-    : "flex max-h-[28rem] flex-col gap-4 overflow-y-auto overscroll-contain rounded-2xl bg-surface p-6 md:max-h-[36rem]";
+    // On phones the panel grows with its content, so touches scroll the page. Larger screens cap it and scroll inside.
+    : "flex flex-col gap-4 rounded-2xl bg-surface p-6 md:max-h-[36rem] md:overflow-y-auto md:overscroll-contain";
 
   return (
     <aside aria-live="polite" className={shell}>
