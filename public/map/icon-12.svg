@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56">
+  <!-- Landmark: slate circle with a soft shadow and a white obelisk (tapered shaft with a pointed top) on a base. -->
+  <circle cx="28" cy="30" r="27" fill="#000000" fill-opacity="0.18"/>
+  <circle cx="28" cy="28" r="27" fill="#455a64"/>
+  <polygon points="28,12 31.5,21 31.5,38 24.5,38 24.5,21" fill="#ffffff"/>
+  <rect x="20" y="38" width="16" height="3" fill="#ffffff"/>
+  <rect x="17" y="41" width="22" height="3" fill="#ffffff"/>
+</svg>

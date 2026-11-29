@@ -28,3 +28,15 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans), system-ui, sans-serif;
 }
+
+/* Labels for the routes drawn on the area map (Leaflet tooltips with the route-label class). */
+.route-label {
+  background: #ffffff;
+  border: 1px solid #d9d6cf;
+  border-radius: 6px;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
+  color: #1d1d1b;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 2px 6px;
+}

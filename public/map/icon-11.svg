@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56">
+  <!-- Gondola: rust-red circle with a soft shadow, a white cable line with a cabin. -->
+  <circle cx="28" cy="30" r="27" fill="#000000" fill-opacity="0.18"/>
+  <circle cx="28" cy="28" r="27" fill="#b23b2a"/>
+  <line x1="12" y1="18" x2="44" y2="30" stroke="#ffffff" stroke-width="2"/>
+  <line x1="12" y1="20" x2="44" y2="32" stroke="#ffffff" stroke-width="1" stroke-opacity="0.7"/>
+  <rect x="23" y="27" width="10" height="9" rx="2" fill="#ffffff"/>
+  <line x1="28" y1="24" x2="28" y2="27" stroke="#ffffff" stroke-width="1.5"/>
+  <rect x="25" y="29" width="2.5" height="2.5" fill="#b23b2a"/>
+  <rect x="29" y="29" width="2.5" height="2.5" fill="#b23b2a"/>
+</svg>
