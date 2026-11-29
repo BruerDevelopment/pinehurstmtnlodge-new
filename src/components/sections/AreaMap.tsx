@@ -270,6 +270,9 @@ export default function AreaMap({
       const routeBounds = (point: MapPoint) =>
         L.latLngBounds([point.position, ...(point.routes ?? []).flatMap((route) => route.path)]);
 
+      // Phones have a smaller map, so pins are shown one zoom level further out.
+      const phoneZoom = (z: number) => (fullscreen && window.matchMedia("(max-width: 1023px)").matches ? z - 1 : z);
+
       // Selecting a pin: show the pin's details and routes, and move the camera.
       // A group flies to its expandZoom, so its places appear. Other pins fly to a zoom that shows them.
       const selectPoint = (point: MapPoint) => {
@@ -277,9 +280,10 @@ export default function AreaMap({
         if (fullscreen) setAddress(withBase(mapPointHref(point)));
         showRoutes(point);
         if (point.routes) {
-          m.flyToBounds(routeBounds(point), { padding: [40, 40], maxZoom: point.zoom ?? 15 });
+          m.flyToBounds(routeBounds(point), { padding: [40, 40], maxZoom: phoneZoom(point.zoom ?? 15) });
         } else {
-          const target = point.expandZoom ?? Math.max(m.getZoom(), selectZoom(point));
+          // A group keeps its expandZoom, since that is when its places appear.
+          const target = point.expandZoom ?? phoneZoom(Math.max(m.getZoom(), selectZoom(point)));
           m.flyTo(point.position, target);
         }
       };
@@ -289,9 +293,9 @@ export default function AreaMap({
         // Open on the pin.
         showRoutes(initialPoint);
         if (initialPoint.routes) {
-          m.fitBounds(routeBounds(initialPoint), { padding: [40, 40], maxZoom: initialPoint.zoom ?? 15, animate: false });
+          m.fitBounds(routeBounds(initialPoint), { padding: [40, 40], maxZoom: phoneZoom(initialPoint.zoom ?? 15), animate: false });
         } else {
-          m.setView(initialPoint.position, selectZoom(initialPoint), { animate: false });
+          m.setView(initialPoint.position, phoneZoom(selectZoom(initialPoint)), { animate: false });
         }
       }
 
@@ -356,7 +360,11 @@ export default function AreaMap({
     <div
       className={
         fullscreen
-          ? "relative isolate min-h-0 flex-1 overflow-hidden"
+          ? selected
+            // With a pin selected, phones show the map at 3:2 and the panel fills the rest.
+            ? "relative isolate aspect-[3/2] w-full shrink-0 overflow-hidden lg:aspect-auto lg:h-full lg:min-h-0 lg:flex-1"
+            // With nothing selected, the map fills the whole screen.
+            : "relative isolate min-h-0 flex-1 overflow-hidden"
           : "relative isolate overflow-hidden rounded-2xl border border-line bg-surface"
       }
     >

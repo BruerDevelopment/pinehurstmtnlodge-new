@@ -32,7 +32,7 @@ export default function MapDetailPanel({
         aria-live="polite"
         className={
           fullscreen
-            ? "hidden rounded-2xl bg-surface p-6 text-muted lg:flex lg:w-[var(--panel-w,22rem)] lg:shrink-0 lg:items-center"
+            ? "hidden min-h-0 flex-1 items-center justify-center overflow-y-auto border-t border-line bg-surface p-6 text-muted lg:flex lg:h-full lg:flex-none lg:w-[var(--panel-w,22rem)] lg:border-l lg:border-t-0"
             : "flex items-center rounded-2xl bg-surface p-6 text-muted"
         }
       >
@@ -85,7 +85,7 @@ export default function MapDetailPanel({
   }
 
   const shell = fullscreen
-    ? "flex min-h-0 max-h-[45%] shrink-0 flex-col gap-4 overflow-y-auto overscroll-contain border-t border-line bg-surface p-6 lg:h-full lg:max-h-none lg:w-[var(--panel-w,22rem)] lg:border-l lg:border-t-0"
+    ? "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain border-t border-line bg-surface p-6 lg:h-full lg:flex-none lg:w-[var(--panel-w,22rem)] lg:border-l lg:border-t-0"
     : "flex max-h-[28rem] flex-col gap-4 overflow-y-auto overscroll-contain rounded-2xl bg-surface p-6 md:max-h-[36rem]";
 
   return (
