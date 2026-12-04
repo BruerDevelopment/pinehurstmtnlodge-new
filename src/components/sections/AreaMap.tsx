@@ -176,9 +176,29 @@ export default function AreaMap({
   };
   const currentWidth = () => panelW ?? 352; // 22rem
 
-  // The map is created once per mount. fullscreen and initialSlug don't change while the page is open,
+  // The embedded map (home page) is created only when its area is about to scroll into view. Full-screen maps load at once.
+  const [ready, setReady] = useState(fullscreen);
+  useEffect(() => {
+    if (fullscreen || ready) return;
+    const target = ref.current;
+    if (!target) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setReady(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "300px" }
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [fullscreen, ready]);
+
+  // The map is created once per mount, when it is ready. fullscreen and initialSlug don't change while the page is open,
   // so they are read here without being listed as dependencies.
   useEffect(() => {
+    if (!ready) return;
     let map: LeafletMap | undefined;
     let observer: ResizeObserver | undefined;
     let cancelled = false;
@@ -353,7 +373,7 @@ export default function AreaMap({
       map?.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [ready]);
 
   const mapPane = (
     // isolate keeps Leaflet's high z-index layers inside the map, so they stay under the sticky header.
@@ -371,7 +391,7 @@ export default function AreaMap({
       <div
         ref={ref}
         // Full-screen: pinned to the pane's edges, so the map does not depend on percentage heights (some phone browsers do not resolve them).
-        className={fullscreen ? "absolute inset-0" : "h-[28rem] w-full md:h-[36rem]"}
+        className={fullscreen ? "absolute inset-0" : "h-[28rem] w-full bg-line md:h-[36rem]"}
         role="region"
         aria-label="Map of the area around Pinehurst Mountain Lodge"
       />

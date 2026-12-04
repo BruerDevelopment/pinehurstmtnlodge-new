@@ -44,9 +44,9 @@ export const site = {
 
   // First three are used in the hero mosaic; all six appear in the gallery.
   photos: [
+    { src: withBase("/photos/rooms/downstairs-deck-hot-tub/hot-tub-1.webp"), alt: "A hot tub with a view" },
     { src: withBase("/photos/mtn-views/cont-divide-blue-sky-w-snow.webp"), alt: "View of the cont divide" },
     { src: withBase("/photos/full-house/full-house-drone-2.webp"), alt: "full house drone shot" },
-    { src: withBase("/photos/rooms/downstairs-deck-hot-tub/hot-tub-1.webp"), alt: "A hot tub with a view" },
     { src: withBase("/photos/rooms/upstairs-main-space/living-3.webp"), alt: "Living room photo" },
     { src: withBase("/photos/rooms/upstairs-deck/deck-w-people.webp"), alt: "Deck, Outdoor Grill, And a View" },
     { src: withBase("/photos/rooms/upstairs-primary/upstairs-primary-2.webp"), alt: "Upstairs primary bedroom" },
