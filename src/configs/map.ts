@@ -20,6 +20,8 @@ export type MapPhoto = { src: string; alt: string }; // src is an unprefixed pub
 
 export type MapDetails = {
   subtitle?: string; // shown under the name, e.g. "28 miles / 48 minutes away"
+  // Short answers to common questions, shown as a list under the summary.
+  facts?: { label: string; value: string }[];
   summary?: string;
   driveTime?: string; // approximate drive from the lodge
   website?: string; // official site, opened in a new tab
@@ -411,7 +413,14 @@ export const mapPoints: MapPoint[] = [
     routes: [peakHighway],
     routesAlwaysVisible: true,
     details: {
-      summary: `The Peak to Peak Scenic Byway is Colorado’s oldest scenic highway (established in 1918), spanning 55 miles along the Front Range from Black Hawk in the south to Estes Park in the north.`,
+      summary: `Estes Park is a town of about 6.8 square miles of land in Larimer County, Colorado, at 7,522 feet elevation. It had 5,904 residents at the 2020 census. It is the main eastern gateway to Rocky Mountain National Park, about 47 miles (1 hour 6 minutes) from the lodge. Estes Park sits along the Big Thompson River, was settled in 1859, and was incorporated in 1917. Its alpine recreation, shops, restaurants, and frequent wildlife sightings make it a popular day trip.`,
+      facts: [
+        { label: "Land area", value: "About 6.8 square miles" },
+        { label: "Population", value: "5,904 (2020 census)" },
+        { label: "Elevation", value: "7,522 feet" },
+        { label: "County", value: "Larimer County, Colorado" },
+        { label: "From the lodge", value: "47 miles, about 1 hour 6 minutes" },
+      ],
     },
   },
   {

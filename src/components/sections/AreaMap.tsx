@@ -277,7 +277,20 @@ export default function AreaMap({
 
       // Routes for the selected pin. One layer at a time, so selecting another pin or Back clears them.
       let routeLayer: LayerGroup | undefined;
+      // The selected pin is drawn above every other pin. The previous one goes back to its normal stacking.
+      let raised: { marker: Marker; base: number } | undefined;
+      const raisePin = (point?: MapPoint) => {
+        if (raised) raised.marker.setZIndexOffset(raised.base);
+        raised = undefined;
+        const marker = point ? markers.get(point.name) : undefined;
+        if (!point || !marker) return;
+        const base = point.icon === "lodge" ? 1000 : 0;
+        marker.setZIndexOffset(base + 10000);
+        raised = { marker, base };
+      };
+
       const showRoutes = (point?: MapPoint) => {
+        raisePin(point);
         routeLayer?.remove();
         routeLayer = undefined;
         // Always-visible routes are already drawn, so they are not drawn again here.
@@ -353,6 +366,8 @@ export default function AreaMap({
         }
       };
       syncGroups();
+      // The initial pin is raised here, because the markers did not exist when it was first shown.
+      if (initialPoint) raisePin(initialPoint);
       m.on("zoomend", syncGroups);
 
       // Re-measure Leaflet when its container changes size, e.g. when the panel opens or the window resizes.

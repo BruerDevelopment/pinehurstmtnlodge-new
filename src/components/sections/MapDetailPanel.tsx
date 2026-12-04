@@ -124,6 +124,17 @@ export default function MapDetailPanel({
 
       {details?.summary && <p className="leading-7 text-muted">{details.summary}</p>}
 
+      {details?.facts && (
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+          {details.facts.map((fact) => (
+            <div key={fact.label} className="contents">
+              <dt className="font-semibold text-ink">{fact.label}</dt>
+              <dd className="text-muted">{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
       {point.routes && (
         <p className="text-sm text-muted">
           Showing Old Stagecoach Road: the upper route (blue) from Hwy 119, and the lower route (orange) from the top of
