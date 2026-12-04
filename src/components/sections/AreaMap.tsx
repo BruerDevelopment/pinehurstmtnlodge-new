@@ -241,13 +241,15 @@ export default function AreaMap({
       // A group flies to its expandZoom, so its places appear. Other pins fly to a zoom that shows them.
       // A route is drawn as a white casing with the route colour on top, with a label at its first point.
       // Clicking a route calls onClick, which selects the pin the route belongs to.
-      const drawRoutes = (routes: MapRoute[], onClick: () => void) => {
+      // pane: an optional Leaflet pane. Routes in the top pane are drawn above the pin markers.
+      const drawRoutes = (routes: MapRoute[], onClick: () => void, pane?: string) => {
+        const paneOption = pane ? { pane } : {};
         const layer = L.layerGroup();
         for (const route of routes) {
-          L.polyline(route.path, { color: "#ffffff", weight: 9, lineCap: "round", lineJoin: "round" })
+          L.polyline(route.path, { color: "#ffffff", weight: 9, lineCap: "round", lineJoin: "round", ...paneOption })
             .on("click", onClick)
             .addTo(layer);
-          const line = L.polyline(route.path, { color: route.color, weight: 5, lineCap: "round", lineJoin: "round" }).on(
+          const line = L.polyline(route.path, { color: route.color, weight: 5, lineCap: "round", lineJoin: "round", ...paneOption }).on(
             "click",
             onClick
           );
@@ -264,6 +266,8 @@ export default function AreaMap({
         return layer;
       };
 
+      // Markers sit at z-index 600 and the default overlay at 400. This pane sits above the markers.
+      m.createPane("topRoutes").style.zIndex = "650";
       const drawnRoutes = new Set<MapRoute>();
       // Routes marked routesAlwaysVisible stay on the map. Their pins are not selected, so they are drawn once here.
       for (const point of mapPoints) {
@@ -271,7 +275,7 @@ export default function AreaMap({
           // Two pins can share one route object (the Peak to Peak end pins). Draw each route object once.
           const fresh = point.routes.filter((route) => !drawnRoutes.has(route));
           fresh.forEach((route) => drawnRoutes.add(route));
-          if (fresh.length) drawRoutes(fresh, () => selectRef.current?.(point)).addTo(m);
+          if (fresh.length) drawRoutes(fresh, () => selectRef.current?.(point), "topRoutes").addTo(m);
         }
       }
 
